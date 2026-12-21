@@ -16,7 +16,7 @@ function rememberMotion(on) {
     }
 }
 
-function connectScene(scene, { story, canvas, chapters }) {
+function connectScroll(scene, { canvas, chapters }) {
     let framePending = false;
     const readProgress = () => {
         framePending = false;
@@ -44,6 +44,10 @@ function connectScene(scene, { story, canvas, chapters }) {
     window.addEventListener('scroll', requestProgress, { passive: true });
     window.addEventListener('resize', requestProgress, { passive: true });
     readProgress();
+}
+
+function connectScene(scene, { story, canvas, chapters }) {
+    if (chapters.length > 1) connectScroll(scene, { canvas, chapters });
 
     const track = (event) => {
         const box = canvas.getBoundingClientRect();
@@ -62,7 +66,8 @@ function connectScene(scene, { story, canvas, chapters }) {
     document.addEventListener('visibilitychange', syncVisibility);
 }
 
-export function initStory(loadScene) {
+// 스크롤 이야기가 아닌 장면은 onScene에서 진행도를 직접 움직입니다.
+export function initStory(loadScene, onScene) {
     const story = document.querySelector('.story');
     const canvas = document.getElementById('storyCanvas');
     const toggle = document.getElementById('storyToggle');
@@ -88,7 +93,7 @@ export function initStory(loadScene) {
         const scene = createScene(canvas, {
             still: !started,
             onContextLost: fallBack,
-            lastChapter: chapters.length - 1
+            lastChapter: onScene ? Infinity : chapters.length - 1
         });
         story.classList.add('is-ready');
 
@@ -99,6 +104,7 @@ export function initStory(loadScene) {
             scene.setPaused(paused);
             showState();
         };
+        onScene?.(scene, { story, canvas });
         if (started) connectScene(scene, { story, canvas, chapters });
         showState();
         toggle.hidden = false;

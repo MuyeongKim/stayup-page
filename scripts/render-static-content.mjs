@@ -35,6 +35,7 @@ function activityDataAttributes(activity) {
     'data-title': activity.title,
   };
   if (activity.endDate) attributes['data-end-date'] = activity.endDate;
+  if (activity.photos?.length) attributes['data-photos'] = JSON.stringify(activity.photos);
   return Object.entries(attributes).map(([key, value]) => `${key}="${escapeHtml(value)}"`).join(' ');
 }
 

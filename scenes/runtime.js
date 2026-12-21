@@ -110,7 +110,14 @@ export function runScene(canvas, { still: startStill = false, onContextLost, las
         },
         setProgress(value) {
             state.target = THREE.MathUtils.clamp(value, 0, lastChapter);
-            schedule();
+            if (still) {
+                state.progress = state.target;
+                render(0);
+            } else schedule();
+        },
+        // 멈춘 화면에도 바뀐 내용을 반영합니다.
+        refresh() {
+            if (!disposed && (still || state.paused)) render(0);
         },
         setPointer(x, y) {
             if (!state.width) return;

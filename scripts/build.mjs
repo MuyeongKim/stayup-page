@@ -59,10 +59,10 @@ async function copyStaticFiles() {
   }
 }
 
-// 3D 장면을 three.js와 함께 묶습니다. 공통 코드는 세 페이지가 나눠 씁니다.
+// 3D 장면을 three.js와 함께 묶습니다. 공통 코드는 네 페이지가 나눠 씁니다.
 async function bundleScenes() {
   await bundle({
-    entryPoints: ['home', 'stayup', 'firehawks'].map((name) => path.join(rootDir, 'scenes', `${name}.js`)),
+    entryPoints: ['home', 'stayup', 'firehawks', 'activities'].map((name) => path.join(rootDir, 'scenes', `${name}.js`)),
     outdir: path.join(outputDir, 'js', 'scenes'),
     bundle: true,
     splitting: true,
@@ -115,6 +115,11 @@ async function optimizeUploadedImage(publicPath) {
   };
 }
 
+async function optimizeActivityImage(item) {
+  if (!item.image.startsWith('/images/activity-uploads/')) return { ...item };
+  return { ...item, ...await optimizeUploadedImage(item.image) };
+}
+
 async function buildContent() {
   await mkdir(path.join(outputDir, 'data'), { recursive: true });
 
@@ -124,12 +129,12 @@ async function buildContent() {
 
     const builtActivities = [];
     for (const activity of content.activities.filter(item => item.published === true)) {
-      if (activity.image.startsWith('/images/activity-uploads/')) {
-        const optimized = await optimizeUploadedImage(activity.image);
-        builtActivities.push({ ...activity, ...optimized });
-      } else {
-        builtActivities.push(activity);
+      const built = await optimizeActivityImage(activity);
+      if (activity.photos) {
+        built.photos = [];
+        for (const photo of activity.photos) built.photos.push(await optimizeActivityImage(photo));
       }
+      builtActivities.push(built);
     }
 
     const outputContent = { ...content, activities: builtActivities };

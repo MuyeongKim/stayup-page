@@ -104,6 +104,18 @@ export async function readAndValidateContent(fileConfig) {
     if (!activity.image.startsWith('/images/activity-uploads/')) {
       assert(hasImageWidth && hasImageHeight, `${label} must include imageWidth and imageHeight for an existing image.`);
     }
+    if (activity.photos !== undefined) {
+      assert(Array.isArray(activity.photos) && activity.photos.length <= 9, `${label}.photos must be a list of up to 9 extra photos.`);
+      activity.photos.forEach((photo, position) => {
+        const photoLabel = `${label}.photos[${position}]`;
+        assert(photo && typeof photo === 'object', `${photoLabel} must be an object.`);
+        validateImagePath(photo.image, `${photoLabel}.image`);
+        assert(photo.imageAlt === undefined || (typeof photo.imageAlt === 'string' && photo.imageAlt.length <= 180), `${photoLabel}.imageAlt must be a string up to 180 characters.`);
+        for (const side of ['imageWidth', 'imageHeight']) {
+          assert(Number.isInteger(photo[side]) && photo[side] > 0, `${photoLabel}.${side} must be a positive integer.`);
+        }
+      });
+    }
     if (activity.order !== undefined) {
       assert(Number.isInteger(activity.order) && activity.order >= 0, `${label}.order must be a non-negative integer.`);
     }
@@ -182,29 +194,36 @@ export async function readAndValidateSchedule(fileConfig) {
   return { absolutePath, content };
 }
 
+async function validateReferencedImage(item, label, imagesRoot) {
+  const relativePath = item.image.replace(/^\//, '');
+  try {
+    const resolvedPath = await realpath(path.join(rootDir, relativePath));
+    const details = await stat(resolvedPath);
+    assert(resolvedPath.startsWith(`${imagesRoot}${path.sep}`), `Image path escapes images directory: ${item.image}`);
+    assert(details.isFile(), `Image is not a regular file: ${item.image}`);
+    assert(details.size > 0 && details.size <= 15 * 1024 * 1024, `Image must be between 1 byte and 15MB: ${item.image}`);
+    const metadata = await sharp(resolvedPath, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
+    assert(['jpeg', 'png', 'webp'].includes(metadata.format), `Unsupported image format: ${item.image}`);
+    assert(metadata.width && metadata.height, `Image dimensions are unavailable: ${item.image}`);
+    if (item.imageWidth && item.imageHeight) {
+      assert(
+        metadata.width === item.imageWidth && metadata.height === item.imageHeight,
+        `Declared image dimensions do not match ${item.image}`
+      );
+    }
+  } catch (error) {
+    throw new Error(`Invalid image for ${label} (${item.image}): ${error.message}`);
+  }
+}
+
 export async function validateReferencedImages(content) {
   const imagesRoot = await realpath(path.join(rootDir, 'images'));
-  await Promise.all(content.activities.map(async (activity, index) => {
-    const relativePath = activity.image.replace(/^\//, '');
-    try {
-      const resolvedPath = await realpath(path.join(rootDir, relativePath));
-      const details = await stat(resolvedPath);
-      assert(resolvedPath.startsWith(`${imagesRoot}${path.sep}`), `Image path escapes images directory: ${activity.image}`);
-      assert(details.isFile(), `Image is not a regular file: ${activity.image}`);
-      assert(details.size > 0 && details.size <= 15 * 1024 * 1024, `Image must be between 1 byte and 15MB: ${activity.image}`);
-      const metadata = await sharp(resolvedPath, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
-      assert(['jpeg', 'png', 'webp'].includes(metadata.format), `Unsupported image format: ${activity.image}`);
-      assert(metadata.width && metadata.height, `Image dimensions are unavailable: ${activity.image}`);
-      if (activity.imageWidth && activity.imageHeight) {
-        assert(
-          metadata.width === activity.imageWidth && metadata.height === activity.imageHeight,
-          `Declared image dimensions do not match ${activity.image}`
-        );
-      }
-    } catch (error) {
-      throw new Error(`Invalid image for activities[${index}] (${activity.image}): ${error.message}`);
-    }
-  }));
+  await Promise.all(content.activities.flatMap((activity, index) => [
+    validateReferencedImage(activity, `activities[${index}]`, imagesRoot),
+    ...(activity.photos || []).map((photo, position) => (
+      validateReferencedImage(photo, `activities[${index}].photos[${position}]`, imagesRoot)
+    ))
+  ]));
 }
 
 async function main() {

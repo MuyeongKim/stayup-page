@@ -5,6 +5,7 @@ const OAUTH_MESSAGE_ORIGIN = 'https://www.stayup-ai.com';
 const SESSION_TOKEN_KEY = 'stayup_activity_manager_github_token';
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 1600;
+const MAX_PHOTOS = 10;
 const WEBP_QUALITY = 0.82;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const DATE_PATTERN = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
@@ -40,8 +41,8 @@ const state = {
   editingSchedule: null,
   scheduleConflict: null,
   scheduleEditorInvoker: null,
-  processedImage: null,
-  previewObjectUrl: null,
+  // 편집 중인 사진 목록. 첫 번째가 대표 사진이고, blob이 있으면 새로 올릴 사진입니다.
+  photos: [],
   imageProcessVersion: 0,
   imageProcessing: false,
   busy: false,
@@ -90,9 +91,7 @@ const elements = {
   activityImage: document.querySelector('#activity-image'),
   activityImageAlt: document.querySelector('#activity-image-alt'),
   activityPublished: document.querySelector('#activity-published'),
-  imagePreviewPanel: document.querySelector('#image-preview-panel'),
-  imagePreview: document.querySelector('#image-preview'),
-  imagePreviewDetails: document.querySelector('#image-preview-details'),
+  photoList: document.querySelector('#photo-list'),
   imageHelp: document.querySelector('#image-help'),
   scheduleEditorDialog: document.querySelector('#schedule-editor-dialog'),
   scheduleEditorStatus: document.querySelector('#schedule-editor-status'),
@@ -125,7 +124,7 @@ const ACTIVITY_EDIT_FIELDS = [
   ['badgeTone', '강조 문구 스타일', elements.activityBadgeTone],
   ['imageAlt', '사진 설명', elements.activityImageAlt],
   ['published', '사이트에 공개', elements.activityPublished],
-  ['image', '대표 사진', elements.activityImage],
+  ['image', '활동 사진', elements.activityImage],
 ];
 const SCHEDULE_EDIT_FIELDS = [
   ['date', '시작일', elements.scheduleDate],
@@ -593,6 +592,24 @@ function activityPreviewUrl(imagePath) {
   return `https://raw.githubusercontent.com/${REPOSITORY}/${state.headSha}/${encodedPath}`;
 }
 
+function normalizePhotos(rawPhotos) {
+  if (rawPhotos === undefined || rawPhotos === null) return [];
+  if (!Array.isArray(rawPhotos) || rawPhotos.length > MAX_PHOTOS - 1) {
+    throw new Error(`사진은 활동 하나에 ${MAX_PHOTOS}장까지 넣을 수 있습니다.`);
+  }
+  return rawPhotos.map(rawPhoto => {
+    const imageWidth = Number(rawPhoto?.imageWidth);
+    const imageHeight = Number(rawPhoto?.imageHeight);
+    if (![imageWidth, imageHeight].every(size => Number.isInteger(size) && size > 0 && size <= 10000)) {
+      throw new Error('추가 사진 크기 정보가 올바르지 않습니다.');
+    }
+    const photo = { image: validateImagePath(rawPhoto.image), imageWidth, imageHeight };
+    const imageAlt = readString(rawPhoto.imageAlt, '추가 사진 설명', 180, true);
+    if (imageAlt) photo.imageAlt = imageAlt;
+    return photo;
+  });
+}
+
 function normalizeActivity(rawActivity) {
   if (!rawActivity || typeof rawActivity !== 'object' || Array.isArray(rawActivity)) {
     throw new Error('활동 데이터 형식이 올바르지 않습니다.');
@@ -657,6 +674,8 @@ function normalizeActivity(rawActivity) {
     activity.badge = badge;
     activity.badgeTone = badgeTone;
   }
+  const photos = normalizePhotos(rawActivity.photos);
+  if (photos.length) activity.photos = photos;
   return activity;
 }
 
@@ -997,6 +1016,7 @@ function renderActivityList(activities) {
       createElement('span', '', activityDateLabel(activity)),
     );
     if (activity.badge) meta.append(createElement('span', '', activity.badge));
+    if (activity.photos) meta.append(createElement('span', '', `사진 ${activity.photos.length + 1}장`));
     const title = createElement('h4', '', activity.title);
     const description = createElement('p', 'activity-card__description', activity.description);
     body.append(meta, title, description);
@@ -1095,23 +1115,84 @@ function renderScheduleList(schedules) {
   elements.scheduleList.append(fragment);
 }
 
-function clearProcessedImage() {
+function photosFromActivity(activity) {
+  if (!activity) return [];
+  return [activity, ...(activity.photos || [])].map(({ image, imageAlt, imageWidth, imageHeight }) => ({
+    image, imageAlt: imageAlt || '', imageWidth, imageHeight,
+  }));
+}
+
+function releasePhoto(photo) {
+  if (photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
+}
+
+// 편집창의 사진을 바꾸고, 진행 중이던 사진 변환은 취소합니다.
+function resetPhotos(activity = null) {
   state.imageProcessVersion += 1;
-  state.processedImage = null;
   state.imageProcessing = false;
-  if (state.previewObjectUrl) {
-    URL.revokeObjectURL(state.previewObjectUrl);
-    state.previewObjectUrl = null;
-  }
+  state.photos.forEach(releasePhoto);
+  state.photos = photosFromActivity(activity);
   elements.activityImage.value = '';
+  renderPhotos();
   syncSaveButtons();
 }
 
-function showImagePreview(src, details, alt) {
-  elements.imagePreview.src = src;
-  elements.imagePreview.alt = alt || '대표 사진 미리보기';
-  elements.imagePreviewDetails.textContent = details;
-  elements.imagePreviewPanel.hidden = false;
+// '대표 사진 설명' 입력란은 항상 첫 번째 사진의 설명을 보여줍니다.
+function rearrangePhotos(change) {
+  if (state.photos[0]) state.photos[0].imageAlt = elements.activityImageAlt.value.trim();
+  const previousCover = state.photos[0];
+  change(state.photos);
+  if (!previousCover) {
+    // 사진보다 설명을 먼저 적었다면 그대로 둡니다.
+    if (state.photos[0]) state.photos[0].imageAlt = elements.activityImageAlt.value.trim();
+  } else if (state.photos[0] !== previousCover) {
+    elements.activityImageAlt.value = state.photos[0]?.imageAlt || '';
+    if (state.photos[0] && !state.photos[0].imageAlt) {
+      setStatus('대표 사진이 바뀌었습니다. 아래 대표 사진 설명을 새로 적어 주세요.', 'warning');
+    }
+  }
+  renderPhotos();
+}
+
+function renderPhotos() {
+  const total = state.photos.length;
+  elements.photoList.replaceChildren(...state.photos.map((photo, index) => {
+    const item = createElement('li', 'photo-item');
+    const preview = createElement('img');
+    preview.src = photo.previewUrl || activityPreviewUrl(photo.image);
+    preview.alt = photo.imageAlt || `${index + 1}번째 사진`;
+    const body = createElement('div', 'photo-item__body');
+    body.append(
+      createElement('strong', '', index === 0 ? '대표 사진' : `${index + 1}번째 사진`),
+      createElement('p', '', photo.blob
+        ? `새 사진 · ${photo.imageWidth} × ${photo.imageHeight}px · ${Math.max(1, Math.round(photo.blob.size / 1024)).toLocaleString('ko-KR')}KB · 위치정보 제거됨`
+        : `저장된 사진 · ${photo.imageWidth} × ${photo.imageHeight}px`),
+    );
+    const actions = createElement('div', 'photo-item__actions');
+    const addAction = (label, description, disabled, change) => {
+      const button = createElement('button', 'card-button', label);
+      button.type = 'button';
+      button.disabled = disabled;
+      button.setAttribute('aria-label', `${index + 1}번째 사진 ${description}`);
+      button.addEventListener('click', () => {
+        rearrangePhotos(change);
+        elements.photoList.focus();
+      });
+      actions.append(button);
+    };
+    const move = target => photos => photos.splice(target, 0, ...photos.splice(index, 1));
+    if (index > 0) addAction('대표로', '대표 사진으로 지정', false, move(0));
+    addAction('↑', '앞으로 옮기기', index === 0, move(index - 1));
+    addAction('↓', '뒤로 옮기기', index === total - 1, move(index + 1));
+    addAction('빼기', '빼기', false, photos => photos.splice(index, 1).forEach(releasePhoto));
+    body.append(actions);
+    item.append(preview, body);
+    return item;
+  }));
+  elements.photoList.hidden = total === 0;
+  elements.imageHelp.textContent = total === 0
+    ? '사진이 한 장 이상 필요합니다.'
+    : `사진 ${total}장 · 최대 ${MAX_PHOTOS}장. 목록에는 대표 사진이 보이고, 누르면 이 순서대로 넘겨 봅니다.`;
 }
 
 function openEditor(activity = null) {
@@ -1120,9 +1201,9 @@ function openEditor(activity = null) {
     ? document.activeElement
     : null;
   clearEditorConflict('activity');
-  clearProcessedImage();
   clearEditorStatus();
   elements.activityForm.reset();
+  resetPhotos(activity);
   elements.editorFields.scrollTop = 0;
   state.editingActivity = activity ? { ...activity } : null;
 
@@ -1142,19 +1223,6 @@ function openEditor(activity = null) {
   elements.activityImageAlt.value = activity?.imageAlt || '';
   elements.activityPublished.checked = activity ? activity.published : true;
   setEditorBusy(false);
-
-  if (activity) {
-    showImagePreview(
-      activityPreviewUrl(activity.image),
-      `현재 사진 · ${activity.imageWidth} × ${activity.imageHeight}px · 새 사진을 선택하지 않으면 유지됩니다.`,
-      activity.imageAlt,
-    );
-    elements.imageHelp.textContent = '새 사진을 선택하면 위치정보를 제거한 WebP 이미지로 교체됩니다.';
-  } else {
-    elements.imagePreviewPanel.hidden = true;
-    elements.imagePreview.removeAttribute('src');
-    elements.imageHelp.textContent = '새 활동에는 대표 사진이 필요합니다.';
-  }
 
   if (typeof elements.editorDialog.showModal === 'function') {
     elements.editorDialog.showModal();
@@ -1180,7 +1248,7 @@ function closeEditor() {
   }
   state.editingActivity = null;
   clearEditorConflict('activity');
-  clearProcessedImage();
+  resetPhotos();
   clearEditorStatus();
   window.setTimeout(() => {
     if (invoker?.isConnected) {
@@ -1317,7 +1385,6 @@ async function processSelectedImage(file, processVersion) {
 
   state.imageProcessing = true;
   syncSaveButtons();
-  elements.imagePreviewPanel.hidden = true;
   setStatus('사진 방향을 보정하고 위치정보를 제거하는 중입니다.', 'info');
 
   let decoded;
@@ -1349,16 +1416,9 @@ async function processSelectedImage(file, processVersion) {
     const blob = await canvasToWebp(canvas);
 
     if (processVersion !== state.imageProcessVersion) return;
-    if (state.previewObjectUrl) URL.revokeObjectURL(state.previewObjectUrl);
-    state.previewObjectUrl = URL.createObjectURL(blob);
-    state.processedImage = { blob, width, height, sourceName: file.name };
-    showImagePreview(
-      state.previewObjectUrl,
-      `${width} × ${height}px · WebP ${Math.max(1, Math.round(blob.size / 1024)).toLocaleString('ko-KR')}KB · EXIF·GPS 제거 완료`,
-      'WebP로 안전하게 변환된 대표 사진 미리보기',
-    );
-    elements.imageHelp.textContent = '원본 파일은 업로드되지 않으며 변환된 WebP 사진만 저장됩니다.';
-    setStatus('사진 변환이 완료되었습니다. 원본의 위치정보는 저장되지 않습니다.', 'success');
+    rearrangePhotos(photos => photos.push({
+      blob, previewUrl: URL.createObjectURL(blob), imageAlt: '', imageWidth: width, imageHeight: height,
+    }));
   } finally {
     decoded?.cleanup();
     if (processVersion === state.imageProcessVersion) {
@@ -1366,6 +1426,35 @@ async function processSelectedImage(file, processVersion) {
       syncSaveButtons();
     }
   }
+}
+
+// 여러 장을 고르면 한 장씩 변환합니다. 한 장이 실패해도 나머지는 계속합니다.
+async function addSelectedPhotos(files) {
+  if (state.imageProcessing) {
+    setStatus('앞서 고른 사진을 변환하고 있습니다. 끝난 뒤 다시 선택해 주세요.', 'warning');
+    return;
+  }
+  const room = MAX_PHOTOS - state.photos.length;
+  if (room < 1) {
+    setStatus(`사진은 활동 하나에 ${MAX_PHOTOS}장까지 넣을 수 있습니다.`, 'warning');
+    return;
+  }
+  const accepted = files.slice(0, room);
+  const version = ++state.imageProcessVersion;
+  const problems = [];
+  let added = 0;
+  for (const file of accepted) {
+    try {
+      await processSelectedImage(file, version);
+      added += 1;
+    } catch (error) {
+      problems.push(`${file.name}: ${friendlyError(error)}`);
+    }
+    if (version !== state.imageProcessVersion) return;
+  }
+  if (files.length > room) problems.push(`최대 ${MAX_PHOTOS}장이라 ${files.length - room}장은 넣지 않았습니다.`);
+  if (problems.length) setStatus(`${added ? `${added}장을 추가했습니다. ` : ''}${problems.join(' ')}`, added ? 'warning' : 'error');
+  else setStatus(`사진 ${added}장을 추가했습니다. 원본과 위치정보는 저장되지 않습니다.`, 'success');
 }
 
 function generateActivityId(team, date, activities) {
@@ -1406,15 +1495,13 @@ function buildActivityFromForm() {
     }
   }
 
-  if (!original && !state.processedImage) {
-    throw new Error('새 활동에 사용할 대표 사진을 선택해 주세요.');
-  }
+  if (!state.photos.length) throw new Error('활동 사진을 한 장 이상 선택해 주세요.');
   const id = original?.id || generateActivityId(state.selectedTeam, date, manifest.activities);
-  const imagePath = state.processedImage
-    ? `/images/activity-uploads/${id}-${Date.now().toString(36)}.webp`
-    : original.image;
-  const imageWidth = state.processedImage?.width || original.imageWidth;
-  const imageHeight = state.processedImage?.height || original.imageHeight;
+  const stamp = Date.now().toString(36);
+  state.photos.forEach((photo, index) => {
+    if (photo.blob) photo.image = `/images/activity-uploads/${id}-${stamp}${index ? `-${index + 1}` : ''}.webp`;
+  });
+  const [cover, ...extras] = state.photos;
   const order =
     original && original.date === date
       ? original.order
@@ -1426,10 +1513,11 @@ function buildActivityFromForm() {
     category: elements.activityCategory.value.trim(),
     title: elements.activityTitle.value.trim(),
     description: elements.activityDescription.value.trim(),
-    image: imagePath,
+    image: cover.image,
     imageAlt: elements.activityImageAlt.value.trim(),
-    imageWidth,
-    imageHeight,
+    imageWidth: cover.imageWidth,
+    imageHeight: cover.imageHeight,
+    photos: extras,
     order,
     published: elements.activityPublished.checked,
   };
@@ -1496,11 +1584,13 @@ function buildScheduleFromForm() {
 }
 
 function editorFieldKeys(key) {
-  return key === 'image' ? ['image', 'imageWidth', 'imageHeight'] : [key];
+  return key === 'image' ? ['image', 'imageWidth', 'imageHeight', 'photos'] : [key];
 }
 
 function sameEditorField(key, left, right) {
-  return editorFieldKeys(key).every(name => (left?.[name] ?? '') === (right?.[name] ?? ''));
+  return editorFieldKeys(key).every(name => (
+    JSON.stringify(left?.[name] ?? '') === JSON.stringify(right?.[name] ?? '')
+  ));
 }
 
 function copyEditorField(key, source, target) {
@@ -1530,6 +1620,7 @@ function clearEditorConflict(kind) {
   config.panel.hidden = true;
   config.panel.replaceChildren();
   config.fields.forEach(([, , input]) => { input.disabled = false; });
+  if (kind === 'activity') elements.photoList.inert = false;
   syncSaveButtons();
 }
 
@@ -1541,16 +1632,8 @@ function applyEditorMerge(kind, review) {
     if (key === 'published') input.checked = review.merged.published;
     else input.value = review.merged[key] || (key === 'badgeTone' ? 'default' : '');
   });
-  if (kind === 'activity') {
-    if (!sameEditorField('image', review.merged, review.draft)) clearProcessedImage();
-    if (!state.processedImage) {
-      showImagePreview(
-        activityPreviewUrl(review.merged.image),
-        `현재 사진 · ${review.merged.imageWidth} × ${review.merged.imageHeight}px`,
-        review.merged.imageAlt,
-      );
-      elements.imageHelp.textContent = '새 사진을 선택하지 않으면 현재 사진이 유지됩니다.';
-    }
+  if (kind === 'activity' && !sameEditorField('image', review.merged, review.draft)) {
+    resetPhotos(review.merged);
   }
   clearEditorConflict(kind);
   setStatus('최신 변경과 작성 내용을 합쳤습니다. 내용을 확인한 뒤 저장 버튼을 다시 눌러 주세요.', 'warning');
@@ -1568,6 +1651,7 @@ function showEditorConflict(kind, review) {
   config.panel.replaceChildren();
   config.panel.hidden = false;
   config.fields.forEach(([, , input]) => { input.disabled = true; });
+  if (kind === 'activity') elements.photoList.inert = true;
   config.panel.append(createElement('h3', '', review.retry ? '최신 내용 확인이 필요합니다' : '다른 관리자의 변경을 확인하세요'));
 
   if (review.retry) {
@@ -1588,13 +1672,14 @@ function showEditorConflict(kind, review) {
       if (kind === 'activity') {
         elements.activityId.value = '';
         elements.editorTitle.textContent = '새 활동 등록';
-        if (!state.processedImage) elements.imagePreviewPanel.hidden = true;
+        // 삭제된 기록의 사진은 남아 있다고 볼 수 없어 새로 고른 사진만 옮깁니다.
+        rearrangePhotos(photos => photos.splice(0, photos.length, ...photos.filter(photo => photo.blob)));
       } else {
         elements.scheduleId.value = '';
         elements.scheduleEditorTitle.textContent = '새 출전 일정 등록';
       }
-      setStatus(kind === 'activity' && !state.processedImage
-        ? '입력 내용을 새 활동으로 옮겼습니다. 대표 사진을 선택한 뒤 저장해 주세요.'
+      setStatus(kind === 'activity' && !state.photos.length
+        ? '입력 내용을 새 활동으로 옮겼습니다. 사진을 선택한 뒤 저장해 주세요.'
         : '입력 내용을 새 기록으로 옮겼습니다. 확인한 뒤 저장해 주세요.', 'warning');
     });
     config.panel.append(recreate);
@@ -1609,11 +1694,15 @@ function showEditorConflict(kind, review) {
         const value = createElement('div', 'editor-conflict__value');
         value.append(createElement('strong', '', title));
         if (key === 'image') {
-          const preview = createElement('img');
-          preview.src = item === review.draft && state.previewObjectUrl
-            ? state.previewObjectUrl : activityPreviewUrl(item.image);
-          preview.alt = `${title} 대표 사진`;
-          value.append(preview);
+          const pending = item === review.draft ? state.photos : [];
+          const strip = createElement('div', 'editor-conflict__photos');
+          photosFromActivity(item).forEach((photo, index) => {
+            const preview = createElement('img');
+            preview.src = pending[index]?.previewUrl || activityPreviewUrl(photo.image);
+            preview.alt = `${title} ${index + 1}번째 사진`;
+            strip.append(preview);
+          });
+          value.append(strip);
         } else {
           value.append(createElement('p', '', conflictValue(key, item)));
         }
@@ -1723,7 +1812,7 @@ async function createBlob(content, encoding) {
   return result.sha;
 }
 
-async function commitData({ dataPath, payload, image, imagePath, message }) {
+async function commitData({ dataPath, payload, images = [], message }) {
   const expectedHead = state.headSha;
   if (!expectedHead) throw new Error('저장소 기준 버전을 확인할 수 없습니다. 새로고침해 주세요.');
   const currentHead = await getBranchHead();
@@ -1734,11 +1823,16 @@ async function commitData({ dataPath, payload, image, imagePath, message }) {
   if (typeof baseTreeSha !== 'string') throw new Error('GitHub 기준 파일 트리를 확인할 수 없습니다.');
 
   const jsonContent = `${JSON.stringify(payload, null, 2)}\n`;
-  const jsonBlobPromise = createBlob(jsonContent, 'utf-8');
-  const imageBlobPromise = image
-    ? blobToBase64(image.blob).then(content => createBlob(content, 'base64'))
-    : Promise.resolve(null);
-  const [jsonBlobSha, imageBlobSha] = await Promise.all([jsonBlobPromise, imageBlobPromise]);
+  const jsonBlobSha = await createBlob(jsonContent, 'utf-8');
+  const imageEntries = [];
+  for (const { image, blob } of images) {
+    imageEntries.push({
+      path: image.replace(/^\//, ''),
+      mode: '100644',
+      type: 'blob',
+      sha: await createBlob(await blobToBase64(blob), 'base64'),
+    });
+  }
 
   const treeEntries = [
     {
@@ -1747,15 +1841,8 @@ async function commitData({ dataPath, payload, image, imagePath, message }) {
       type: 'blob',
       sha: jsonBlobSha,
     },
+    ...imageEntries,
   ];
-  if (image && imageBlobSha) {
-    treeEntries.push({
-      path: imagePath.replace(/^\//, ''),
-      mode: '100644',
-      type: 'blob',
-      sha: imageBlobSha,
-    });
-  }
 
   const tree = await githubRequest(`/repos/${REPOSITORY}/git/trees`, {
     method: 'POST',
@@ -1827,7 +1914,7 @@ async function saveActivity(event) {
     ? manifest.activities.map(item => (item.id === original.id ? activity : item))
     : [...manifest.activities, activity];
   const nextManifest = { team: state.selectedTeam, activities };
-  const image = state.processedImage;
+  const images = state.photos.filter(photo => photo.blob);
   const action = original ? '수정' : '추가';
 
   setEditorBusy(true);
@@ -1837,8 +1924,7 @@ async function saveActivity(event) {
     const commitSha = await commitData({
       dataPath: TEAMS[state.selectedTeam].dataPath,
       payload: nextManifest,
-      image,
-      imagePath: activity.image,
+      images,
       message: buildCommitMessage(action, activity.title),
     });
     state.manifests[state.selectedTeam] = nextManifest;
@@ -1885,8 +1971,6 @@ async function toggleActivityVisibility(activity) {
     const commitSha = await commitData({
       dataPath: TEAMS[state.selectedTeam].dataPath,
       payload: nextManifest,
-      image: null,
-      imagePath: '',
       message: buildCommitMessage(action, activity.title),
     });
     state.manifests[state.selectedTeam] = nextManifest;
@@ -1957,8 +2041,6 @@ async function saveSchedule(event) {
     const commitSha = await commitData({
       dataPath: SCHEDULE_PATH,
       payload: nextManifest,
-      image: null,
-      imagePath: '',
       message: buildScheduleCommitMessage(action, schedule.title),
     });
     state.scheduleManifest = nextManifest;
@@ -2004,8 +2086,6 @@ async function toggleScheduleVisibility(schedule) {
     const commitSha = await commitData({
       dataPath: SCHEDULE_PATH,
       payload: nextManifest,
-      image: null,
-      imagePath: '',
       message: buildScheduleCommitMessage(action, schedule.title),
     });
     state.scheduleManifest = nextManifest;
@@ -2092,30 +2172,9 @@ elements.scheduleEditorDialog.addEventListener('cancel', event => {
   closeScheduleEditor();
 });
 elements.activityImage.addEventListener('change', () => {
-  const [file] = elements.activityImage.files || [];
-  if (!file) return;
-  const processVersion = ++state.imageProcessVersion;
-  void processSelectedImage(file, processVersion).catch(error => {
-    if (processVersion !== state.imageProcessVersion) return;
-    if (state.previewObjectUrl) {
-      URL.revokeObjectURL(state.previewObjectUrl);
-      state.previewObjectUrl = null;
-    }
-    state.processedImage = null;
-    state.imageProcessing = false;
-    elements.activityImage.value = '';
-    syncSaveButtons();
-    if (state.editingActivity) {
-      showImagePreview(
-        activityPreviewUrl(state.editingActivity.image),
-        `현재 사진 · ${state.editingActivity.imageWidth} × ${state.editingActivity.imageHeight}px`,
-        state.editingActivity.imageAlt,
-      );
-    } else {
-      elements.imagePreviewPanel.hidden = true;
-    }
-    setStatus(friendlyError(error), 'error');
-  });
+  const files = [...(elements.activityImage.files || [])];
+  elements.activityImage.value = '';
+  if (files.length) void addSelectedPhotos(files);
 });
 elements.activityForm.addEventListener('submit', event => {
   void saveActivity(event);

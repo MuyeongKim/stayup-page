@@ -1,4 +1,4 @@
-import { createActivityViewModel, selectLatestActivities } from './home-activity-helpers.js?v=2026122103';
+import { createActivityViewModel, selectLatestActivities } from './home-activity-helpers.js?v=2026122104';
 
 /**
  * Entry page enhancements.
@@ -101,6 +101,7 @@ function createLatestActivityCard(activity) {
     article.dataset.date = activity.date;
     article.dataset.endDate = activity.endDate || '';
     article.dataset.order = activity.order;
+    if (activity.photos?.length) article.dataset.photos = JSON.stringify(activity.photos);
     article.setAttribute('aria-labelledby', titleId);
 
     const link = document.createElement('a');

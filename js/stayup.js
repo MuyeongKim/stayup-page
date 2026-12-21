@@ -16,6 +16,7 @@ function createStayUpActivityCard(activity) {
     article.dataset.date = activity.date;
     article.dataset.endDate = activity.endDate || '';
     article.dataset.order = activity.order;
+    if (activity.photos?.length) article.dataset.photos = JSON.stringify(activity.photos);
     article.setAttribute('aria-labelledby', titleId);
 
     const media = document.createElement('div');

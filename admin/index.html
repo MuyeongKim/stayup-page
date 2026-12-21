@@ -268,36 +268,33 @@
           <section class="image-editor" aria-labelledby="image-editor-title">
             <div class="image-editor__heading">
               <div>
-                <h3 id="image-editor-title">대표 사진</h3>
-                <p>JPEG·PNG·WebP, 최대 15MB</p>
+                <h3 id="image-editor-title">활동 사진</h3>
+                <p>최대 10장 · 한 장당 15MB 이하 JPEG·PNG·WebP</p>
               </div>
               <span class="privacy-chip">EXIF·GPS 제거</span>
             </div>
 
             <label class="file-picker" for="activity-image">
-              <strong>사진 선택</strong>
-              <span>선택한 사진은 최대 1600px WebP로 변환된 뒤 저장됩니다.</span>
+              <strong>사진 추가</strong>
+              <span>여러 장을 한 번에 고를 수 있습니다. 크기를 줄이고 위치정보를 지운 뒤 저장합니다.</span>
               <input
                 id="activity-image"
                 name="image"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                multiple
               />
             </label>
 
-            <div id="image-preview-panel" class="image-preview-panel" hidden>
-              <img id="image-preview" alt="업로드할 대표 사진 미리보기" />
-              <p id="image-preview-details"></p>
-            </div>
+            <ol id="photo-list" class="photo-list" aria-label="활동 사진 순서" tabindex="-1" hidden></ol>
 
             <p id="image-help" class="image-help">
-              새 활동에는 사진이 필요합니다. 기존 활동은 새 사진을 선택하지 않으면 현재 사진을
-              유지합니다.
+              사진이 한 장 이상 필요합니다.
             </p>
           </section>
 
           <label class="field">
-            <span>사진 설명 <strong aria-hidden="true">*</strong></span>
+            <span>대표 사진 설명 <strong aria-hidden="true">*</strong></span>
             <input
               id="activity-image-alt"
               name="imageAlt"

@@ -210,6 +210,46 @@
       "imageHeight": 1200,
       "order": 0,
       "published": true
+    },
+    {
+      "id": "stayup-20261026-imsil",
+      "date": "2026-10-26",
+      "category": "정기훈련",
+      "title": "26년 10월 정기훈련",
+      "description": "임실 119안전체험관",
+      "image": "/images/activity-uploads/stayup-20261026-imsil.webp",
+      "imageAlt": "임실 119안전체험관 앞에서 고글을 쓰고 드론을 조종하는 대원과 지켜보는 대원들",
+      "imageWidth": 1600,
+      "imageHeight": 1200,
+      "order": 0,
+      "published": true
+    },
+    {
+      "id": "stayup-20261029-jeongeup",
+      "date": "2026-10-29",
+      "endDate": "2026-10-30",
+      "category": "훈련지원",
+      "title": "정읍소방서 긴급구조종합훈련 지원",
+      "description": "정읍소방서 긴급구조종합훈련 드론 지원",
+      "image": "/images/activity-uploads/stayup-20261029-jeongeup.webp",
+      "imageAlt": "주황색 천막 아래에서 드론과 장비를 점검하는 Stay-Up 대원 두 명",
+      "imageWidth": 1600,
+      "imageHeight": 901,
+      "order": 0,
+      "published": true
+    },
+    {
+      "id": "stayup-20261208-jangsu",
+      "date": "2026-12-08",
+      "category": "정기훈련",
+      "title": "26년 12월 정기훈련 with 제니스퓨처스랩",
+      "description": "장수 전북소방교육훈련센터",
+      "image": "/images/activity-uploads/stayup-20261208-jangsu.webp",
+      "imageAlt": "실화재훈련장 앞에서 전북소방 드론전문팀 정기훈련 현수막을 들고 선 참가자들",
+      "imageWidth": 1600,
+      "imageHeight": 1200,
+      "order": 0,
+      "published": true
     }
   ]
 }

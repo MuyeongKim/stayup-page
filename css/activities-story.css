@@ -1,0 +1,78 @@
+/* 전체 활동의 첫 화면. 필터와 목록이 바로 아래 보이도록 한 화면보다 낮게 둡니다. */
+.story-archive {
+    --header-height: 79px;
+    --stage-height: clamp(500px, calc(100svh - 290px), 700px);
+    --story-width: 1180px;
+    --fallback-photo: url("/images/optimized/slide4.webp");
+    overflow: hidden;
+}
+.story-live .story-archive :is(.story-stage, .story-controls) { position: relative; top: auto; }
+.story-archive .story-stage,
+.story-archive .story-controls { height: var(--stage-height); }
+.story-archive .story-canvas { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.story-archive .chapter,
+.story-live .story-archive .chapter { min-height: var(--stage-height); margin-top: 0; padding-block: 32px; }
+.story-archive .chapter-copy { width: min(100%, 430px); }
+.story-archive .chapter-copy h1 { margin: 0 0 14px; font-size: clamp(2.2rem, 4vw, 3.25rem); }
+.story-archive .story-toggle { font-family: inherit; }
+
+.chapter-copy .archive-total { margin: 14px 0 0; color: #b9cddd; font-size: .9375rem; }
+.archive-total strong { margin-right: 4px; color: #fff; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+.flight { --team-color: #8cc6ff; margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.flight[data-team="firehawks"] { --team-color: #ffab8a; }
+.flight-meta { display: flex; gap: 10px; margin: 0; color: #c4d5e3; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.flight-meta span:first-child { color: var(--team-color); font-weight: 700; }
+.flight-title {
+    display: flex;
+    align-items: center;
+    min-height: 3.7rem;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -.02em;
+    text-decoration-color: rgba(255, 255, 255, .45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+}
+.flight-title:hover { text-decoration-color: #fff; }
+.flight-steps { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.flight-steps button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, .4);
+    border-radius: 12px;
+    color: #fff;
+    background: #0a1f35;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.flight-steps button:hover { border-color: #fff; }
+.flight-steps button[aria-disabled="true"] { border-color: rgba(255, 255, 255, .16); color: #8296a8; cursor: default; }
+.flight-position { min-width: 4.2em; color: #c4d5e3; font-size: .875rem; font-variant-numeric: tabular-nums; text-align: center; }
+.chapter-copy .flight-hint { margin: 14px 0 0; color: #a9c0d3; font-size: .8125rem; }
+
+@media (max-width: 980px) {
+    .story-archive { --stage-height: 720px; }
+    .story-archive .chapter-copy .eyebrow { display: none; }
+    .story-archive .chapter,
+    .story-live .story-archive .chapter { padding-block: 24px; }
+    .story-archive .chapter-copy { width: min(100%, 560px); }
+    .flight { margin-top: 14px; padding-top: 14px; }
+}
+@media (max-width: 760px) {
+    .story-archive { --stage-height: 620px; }
+    .story-archive .chapter-copy h1 { margin-bottom: 8px; font-size: 2rem; }
+    .story-archive .chapter-copy > p:not([class]) { font-size: .9375rem; line-height: 1.6; }
+    .chapter-copy .archive-total { margin-top: 6px; }
+    .flight-title { min-height: 0; padding-block: 8px; font-size: 1.125rem; }
+    .flight-steps { justify-content: space-between; margin-top: 4px; }
+}
+.story-archive .keep { white-space: nowrap; }
+
+/* 3D를 불러오는 동안 자리를 비워 두어 제목이 움직이지 않게 합니다. */
+.flight-meta { min-height: 1.65em; }
+.story-live .story-archive:not(.has-flight) .flight[hidden] { display: block !important; visibility: hidden; }

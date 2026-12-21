@@ -1,4 +1,4 @@
-/** 세 페이지의 3D 장면이 함께 쓰는 지형과 드론. */
+/** 네 페이지의 3D 장면이 함께 쓰는 지형과 드론. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 

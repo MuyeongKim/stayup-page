@@ -4,6 +4,7 @@
     const DATE_PATTERN = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
     const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,79}$/;
     const IMAGE_PATTERN = /^\/images\/[^?#]+\.(?:avif|gif|jpe?g|png|webp)$/i;
+    const MAX_EXTRA_PHOTOS = 9;
     const BADGE_TONES = new Set(['default', 'muted']);
 
     function isPlainObject(value) {
@@ -68,6 +69,21 @@
         return number;
     }
 
+    // 대표 사진(image)을 뺀 나머지 사진
+    function readPhotos(value) {
+        if (value === undefined || value === null) return [];
+        if (!Array.isArray(value) || value.length > MAX_EXTRA_PHOTOS) throw new TypeError('photos 항목이 올바르지 않습니다.');
+        return value.map((photo) => {
+            if (!isPlainObject(photo)) throw new TypeError('photos 항목은 사진 객체여야 합니다.');
+            return {
+                image: validateImagePath(photo.image),
+                imageAlt: readString(photo.imageAlt, 'photos.imageAlt', 180, { optional: true }),
+                imageWidth: readDimension(photo.imageWidth, 'photos.imageWidth'),
+                imageHeight: readDimension(photo.imageHeight, 'photos.imageHeight')
+            };
+        });
+    }
+
     function validateActivity(rawActivity) {
         if (!isPlainObject(rawActivity)) throw new TypeError('활동 항목은 객체여야 합니다.');
         if (rawActivity.published === false) return null;
@@ -111,6 +127,7 @@
             imageAlt: readString(rawActivity.imageAlt, 'imageAlt', 180),
             imageWidth: readDimension(rawActivity.imageWidth, 'imageWidth'),
             imageHeight: readDimension(rawActivity.imageHeight, 'imageHeight'),
+            photos: readPhotos(rawActivity.photos),
             badge,
             badgeTone,
             order,

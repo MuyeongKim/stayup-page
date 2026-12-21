@@ -78,6 +78,9 @@ function fixture(kind = 'schedule') {
     globalThis.editor = {
       state, elements, openEditor, closeEditor, openScheduleEditor,
       saveActivity, saveSchedule, processSelectedImage, syncSaveButtons,
+      rearrangePhotos, addSelectedPhotos, normalizeActivity,
+      encode: fn => { blobToBase64 = fn; },
+      convert: fn => { processSelectedImage = fn; },
       request: fn => { githubRequest = fn; },
       decode: fn => { decodeImage = fn; },
     };`, context, { filename: 'admin/admin.js' });
@@ -103,11 +106,16 @@ function fixture(kind = 'schedule') {
     }
     if (path.includes('/git/commits/')) return { tree: { sha: 'base-tree' } };
     if (path.endsWith('/git/blobs')) {
+      if (options.body.encoding === 'base64') {
+        backend.uploads = [...(backend.uploads || []), options.body.content];
+        return { sha: `image-blob-${backend.uploads.length}` };
+      }
       assert.equal(options.body.encoding, 'utf-8');
       pendingPayload = JSON.parse(options.body.content);
       return { sha: 'json-blob' };
     }
     if (path.endsWith('/git/trees')) {
+      backend.tree = clone(options.body.tree);
       pendingPath = options.body.tree[0].path.split('/').at(-1).replace('.json', '');
       return { sha: 'new-tree' };
     }
@@ -258,7 +266,7 @@ function findChild(root, predicate) {
   finishDecode({ width: 800, height: 600, cleanup() { cleanedUp = true; } });
   await pending;
   assert.equal(cleanedUp, true);
-  assert.equal(api.state.processedImage, null, '취소한 사진이 늦게 도착해 새 편집에 들어가면 안 됩니다.');
+  assert.equal(api.state.photos.length, 1, '취소한 사진이 늦게 도착해 새 편집에 들어가면 안 됩니다.');
   assert.equal(api.elements.saveButton.disabled, false);
   api.elements.activityPublished.checked = false;
   api.syncSaveButtons();
@@ -268,4 +276,60 @@ function findChild(root, predicate) {
   assert.equal(api.elements.saveButton.textContent, '저장하고 공개');
 }
 
-console.log('관리자 복구 검증 통과: 일정·활동 병합, 반복 충돌 선택, 연결 복구, 삭제된 항목, 사진 변환 취소, 공개 상태 문구');
+{
+  const { api, backend } = fixture('activity');
+  const stored = { image: '/images/second.webp', imageWidth: 640, imageHeight: 480 };
+  backend.manifests['stayup-activities'].activities[0].photos = [stored];
+  api.closeEditor();
+  api.state.manifests.stayup = clone(backend.manifests['stayup-activities']);
+  api.openEditor(api.state.manifests.stayup.activities[0]);
+  api.elements.activityTitle.value = '제목만 수정';
+  await api.saveActivity(event);
+  assert.deepEqual(backend.manifests['stayup-activities'].activities[0].photos, [stored], '글만 수정해도 추가 사진을 보존해야 합니다.');
+
+  api.openEditor(api.state.manifests.stayup.activities[0]);
+  api.encode(async blob => blob.data);
+  const added = name => ({ blob: { data: name, size: 100 }, previewUrl: 'blob:test', imageAlt: '', imageWidth: 800, imageHeight: 600 });
+  api.rearrangePhotos(photos => photos.push(added('a'), added('b')));
+  api.rearrangePhotos(photos => photos.unshift(...photos.splice(3, 1)));
+  assert.equal(api.elements.activityImageAlt.value, '', '새 대표 사진에 이전 사진의 설명을 붙이면 안 됩니다.');
+  api.elements.activityImageAlt.value = '새 대표 사진 설명';
+  await api.saveActivity(event);
+  const saved = backend.manifests['stayup-activities'].activities[0];
+  assert.deepEqual(backend.uploads, ['b', 'a'], '새 사진만 순서대로 올려야 합니다.');
+  assert.equal(saved.imageAlt, '새 대표 사진 설명');
+  assert.deepEqual(saved.photos.map(photo => photo.imageAlt), ['기존 사진', undefined, undefined], '이전 대표 사진의 설명은 사진을 따라가야 합니다.');
+  assert.equal(saved.photos[0].image, originalActivity.image);
+  const uploadedPaths = backend.tree.slice(1).map(entry => `/${entry.path}`);
+  assert.deepEqual(uploadedPaths, [saved.image, saved.photos[2].image], '저장한 경로와 올린 파일이 일치해야 합니다.');
+  assert.equal(new Set(uploadedPaths).size, 2);
+}
+
+{
+  const { api, backend } = fixture('activity');
+  api.rearrangePhotos(photos => photos.push({ blob: { size: 1 }, previewUrl: 'blob:test', imageAlt: '', imageWidth: 8, imageHeight: 6 }));
+  backend.manifests['stayup-activities'].activities[0].photos = [{ image: '/images/other.webp', imageWidth: 8, imageHeight: 6 }];
+  backend.head = 'b'.repeat(40);
+  await api.saveActivity(event);
+  assert.equal(backend.writes, 0);
+  assert.equal(api.state.activityConflict.conflicts[0].key, 'image', '사진을 서로 다르게 바꾸면 선택하게 해야 합니다.');
+  assert.equal(api.elements.photoList.inert, true);
+  findChild(api.elements.activityConflict, child => child.tagName === 'SELECT').value = 'latest';
+  findChild(api.elements.activityConflict, child => child.tagName === 'BUTTON').click();
+  assert.deepEqual(clone(api.state.photos.map(photo => photo.image)), ['/images/example.webp', '/images/other.webp']);
+  assert.equal(api.elements.photoList.inert, false);
+}
+
+{
+  const { api } = fixture('activity');
+  api.convert(async file => {
+    if (file.name === 'bad') throw new Error('읽을 수 없는 사진');
+    api.rearrangePhotos(photos => photos.push({ blob: { size: 1 }, previewUrl: 'blob:test', imageAlt: '', imageWidth: 8, imageHeight: 6 }));
+  });
+  await api.addSelectedPhotos([{ name: 'bad' }, ...Array.from({ length: 12 }, (_, index) => ({ name: `ok-${index}` }))]);
+  assert.equal(api.state.photos.length, 9, '한 장이 실패해도 나머지 사진은 추가해야 합니다.');
+  await api.addSelectedPhotos([{ name: 'c' }, { name: 'd' }]);
+  assert.equal(api.state.photos.length, 10, '사진은 10장을 넘으면 안 됩니다.');
+}
+
+console.log('관리자 복구 검증 통과: 여러 장 사진, 일정·활동 병합, 반복 충돌 선택, 연결 복구, 삭제된 항목, 사진 변환 취소, 공개 상태 문구');
