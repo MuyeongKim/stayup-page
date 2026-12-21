@@ -32,8 +32,15 @@
         href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&amp;display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="/css/fonts/pretendard.css?v=1.3.9">
-    <link rel="stylesheet" href="css/style.css?v=2026101003">
-    <link rel="stylesheet" href="/css/shared.css?v=2026101003">
+    <link rel="stylesheet" href="css/style.css?v=2026122101">
+    <link rel="stylesheet" href="/css/shared.css?v=2026122101">
+    <link rel="stylesheet" href="css/home-motion.css?v=2026122101">
+    <script>
+        // 첫 화면의 높이가 나중에 바뀌지 않도록 그리기 전에 결정합니다.
+        if ('WebGL2RenderingContext' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('story-live');
+        }
+    </script>
 </head>
 
 <body>
@@ -59,34 +66,70 @@
     </header>
 
     <main id="main-content" tabindex="-1">
-        <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-inner">
-                <div class="hero-copy">
-                    <p class="eyebrow">전북소방 드론 활동 통합 포털</p>
-                    <h1 id="hero-title">하늘의 시야를,<br>현장의 판단으로.</h1>
-                    <p class="hero-description">
-                        재난 현장을 넓게 보는 Stay-Up, 정밀 조종과 팀워크를 키우는 FireHawks.
-                        전북소방 두 드론팀의 활동과 기술을 기록합니다.
-                    </p>
-                    <div class="hero-actions" aria-label="바로가기">
-                        <a class="hero-action hero-action-primary" href="/stayup/stayup-landing.html">재난 대응팀 보기 <span aria-hidden="true">→</span></a>
-                        <a class="hero-action hero-action-secondary" href="#latest-activities">최근 활동 보기</a>
+        <section class="story" id="story" aria-labelledby="hero-title">
+            <div class="story-stage">
+                <canvas class="story-canvas" id="storyCanvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="story-chapters">
+                <div class="chapter chapter-intro">
+                    <div class="chapter-copy">
+                        <p class="eyebrow">전북소방 드론 활동 통합 포털</p>
+                        <h1 id="hero-title">하늘의 시야를,<br>현장의 판단으로.</h1>
+                        <p class="hero-description">
+                            재난 현장을 넓게 보는 Stay-Up, 정밀 조종과 팀워크를 키우는 FireHawks.
+                            전북소방 두 드론팀의 활동과 기술을 기록합니다.
+                        </p>
+                        <div class="hero-actions" aria-label="바로가기">
+                            <a class="hero-action hero-action-primary" href="/stayup/stayup-landing.html">재난 대응팀 보기 <span aria-hidden="true">→</span></a>
+                            <a class="hero-action hero-action-secondary" href="#latest-activities">최근 활동 보기</a>
+                        </div>
+                        <p class="story-hint">
+                            <span class="hint-mouse">마우스를 움직이면 드론이 그곳을 비춥니다.</span>
+                            <span class="hint-touch">화면을 누르면 드론이 그곳을 비춥니다.</span>
+                        </p>
                     </div>
                 </div>
 
-                <figure class="hero-field">
-                    <div class="hero-field-media">
-                        <img src="images/optimized/buan251001.webp"
-                            alt="부안군 내변산 수색 현장에서 보트 위에서 드론을 운용하는 소방대원"
-                            width="1600" height="739" fetchpriority="high" decoding="async">
-                        <span class="hero-field-index" aria-hidden="true">FIELD / 01</span>
+                <div class="chapter">
+                    <div class="chapter-copy">
+                        <h2>산과 물가를<br>위에서 살핍니다</h2>
+                        <p>Stay-Up은 드론 수색과 촬영으로 재난 현장을 지원합니다. 탐조등이 닿은 자리부터 숲과 바위, 물길이 드러납니다.</p>
+                        <figure class="hero-field">
+                            <div class="hero-field-media">
+                                <img src="images/optimized/buan251001.webp"
+                                    alt="부안군 내변산 수색 현장에서 보트 위에서 드론을 운용하는 소방대원"
+                                    width="1600" height="739" loading="lazy" decoding="async">
+                            </div>
+                            <figcaption>
+                                <strong>2025 부안군 내변산 실종자 수색</strong>
+                                <span>실제 현장 사진</span>
+                            </figcaption>
+                        </figure>
+                        <a class="chapter-link" href="/stayup/stayup-landing.html">Stay-Up 활동 보기 <span aria-hidden="true">→</span></a>
                     </div>
-                    <figcaption>
-                        <span class="field-label">현장 기록 · 수색 지원</span>
-                        <strong>드론으로 먼저 확보한 수색 시야</strong>
-                        <span>2025 부안군 내변산 실종자 수색</span>
-                    </figcaption>
-                </figure>
+                </div>
+
+                <div class="chapter">
+                    <div class="chapter-copy">
+                        <h2>살펴본 곳과<br>남은 곳을 나눕니다</h2>
+                        <p>드론이 지나간 칸부터 밝아집니다. STAY UP 현장 상황판은 이렇게 드론, 인원, 수색구역을 한 화면에 정리하는 훈련·시연용 도구입니다.</p>
+                        <a class="chapter-link" href="/dashboard/">현장 상황판 보기 <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+
+                <div class="chapter chapter-firehawks">
+                    <div class="chapter-copy">
+                        <h2>경기장에서는<br>골문을 통과합니다</h2>
+                        <p>드론축구는 보호 골격으로 감싼 드론을 원형 골에 통과시키는 경기입니다. FireHawks는 훈련과 경기로 조종 기술과 팀워크를 키웁니다.</p>
+                        <a class="chapter-link" href="/firehawks/firehawks-landing.html">FireHawks 활동 보기 <span aria-hidden="true">→</span></a>
+                        <p class="story-note">3D 화면은 이해를 돕는 연출이며 실제 지형이나 수색 기록이 아닙니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-controls">
+                <button class="story-toggle" id="storyToggle" type="button" hidden>움직임 멈추기</button>
             </div>
         </section>
 
@@ -205,6 +248,45 @@
                             <span class="service-link">프로그램 소개·다운로드 <span aria-hidden="true">↗</span></span>
                         </a>
 
+                        <article class="service-card service-card-equipment" id="equipDemo" aria-labelledby="equip-title">
+                            <div class="equip-copy">
+                                <div class="service-topline">
+                                    <span class="project-status status-pending">공개 준비 중</span>
+                                    <span class="equip-audience">드론팀 대원용</span>
+                                </div>
+                                <h3 id="equip-title">STAY UP 장비 관리 앱</h3>
+                                <p>기체, 배터리, 조종기 같은 드론 장비가 어디에 있고 누가 쓰는지 휴대폰으로 확인합니다. 아래 순서를 눌러 사용 흐름을 살펴보세요.</p>
+                                <ol class="equip-steps">
+                                    <li><button class="equip-step" type="button" data-step="scan" aria-pressed="true" aria-controls="equipPhone" disabled><strong>QR 스캔</strong><span>장비에 붙은 QR로 바로 찾기</span></button></li>
+                                    <li><button class="equip-step" type="button" data-step="out" aria-pressed="false" aria-controls="equipPhone" disabled><strong>불출</strong><span>출동·훈련 목적과 담당 대원 기록</span></button></li>
+                                    <li><button class="equip-step" type="button" data-step="back" aria-pressed="false" aria-controls="equipPhone" disabled><strong>반납</strong><span>이상 여부 확인 후 보관 상태로 변경</span></button></li>
+                                </ol>
+                                <button class="equip-open" type="button" disabled>준비 중</button>
+                            </div>
+                            <figure class="equip-visual">
+                                <div class="equip-phone" id="equipPhone" aria-live="polite">
+                                    <div class="equip-screen" data-step="scan">
+                                        <p class="equip-screen-title">QR 스캔</p>
+                                        <div class="equip-viewfinder" aria-hidden="true"><svg viewBox="0 0 17 17" shape-rendering="crispEdges"><path d="M0 0h5v5h-5z M1 1v3h3v-3z M2 2h1v1h-1z" fill-rule="evenodd"/><path d="M12 0h5v5h-5z M13 1v3h3v-3z M14 2h1v1h-1z" fill-rule="evenodd"/><path d="M0 12h5v5h-5z M1 13v3h3v-3z M2 14h1v1h-1z" fill-rule="evenodd"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="12" y="11" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="16" y="13" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="9" y="14" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="15" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="12" y="16" width="1" height="1"/><rect x="14" y="16" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/></svg></div>
+                                        <p class="equip-screen-note">장비의 QR을 화면 안에 맞춥니다.</p>
+                                    </div>
+                                    <div class="equip-screen" data-step="out" hidden>
+                                        <p class="equip-screen-title">장비 불출</p>
+                                        <p class="equip-item"><strong>수색용 드론 예시</strong><span class="equip-state is-out">출동 불출</span></p>
+                                        <dl><div><dt>구분</dt><dd>긴급 출동</dd></div><div><dt>목적</dt><dd>산악 수색 지원</dd></div><div><dt>함께 불출</dt><dd>배터리, 조종기</dd></div></dl>
+                                        <p class="equip-screen-note">대장에 불출 기록이 남습니다.</p>
+                                    </div>
+                                    <div class="equip-screen" data-step="back" hidden>
+                                        <p class="equip-screen-title">장비 반납</p>
+                                        <p class="equip-item"><strong>수색용 드론 예시</strong><span class="equip-state is-in">보관 중</span></p>
+                                        <dl><div><dt>상태</dt><dd>정상</dd></div><div><dt>부속품</dt><dd>누락 없음</dd></div><div><dt>정기점검일</dt><dd>오늘로 갱신</dd></div></dl>
+                                        <p class="equip-screen-note">이상이 있으면 수리·점검으로 넘깁니다.</p>
+                                    </div>
+                                </div>
+                                <figcaption>흐름을 설명하는 예시 화면</figcaption>
+                            </figure>
+                        </article>
+
                     </div>
 
                     <aside class="project-roadmap" aria-labelledby="roadmap-title">
@@ -289,9 +371,10 @@
         </div>
     </footer>
 
-    <script src="js/activity-data.js?v=2026101003"></script>
-    <script type="module" src="js/home-activity-helpers.js?v=2026101003"></script>
-    <script type="module" src="js/main.js?v=2026101003"></script>
+    <script src="js/activity-data.js?v=2026122101"></script>
+    <script type="module" src="js/home-activity-helpers.js?v=2026122101"></script>
+    <script type="module" src="js/main.js?v=2026122101"></script>
+    <script type="module" src="js/home-motion.js?v=2026122101"></script>
 </body>
 
 </html>

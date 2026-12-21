@@ -81,13 +81,15 @@ async function checkHtml(filePath) {
   }
 
   if (relativeName === 'index.html') {
-    assert(/class="hero-field"/.test(html), 'index.html must lead with a real field image.');
+    assert(/class="hero-field"/.test(html), 'index.html must include a real field image.');
     assert(!/portal-directory/.test(html), 'index.html must not keep the non-interactive portal directory.');
     assert(/id="latest-activities"/.test(html), 'index.html must include the latest activities section.');
     assert(/id="latest-activities-list"/.test(html), 'index.html must expose a latest activities render target.');
     assert(/class="service-grid"/.test(html), 'index.html must separate available services from the roadmap.');
-    assert((html.match(/class="service-card/g) || []).length === 2,
-      'index.html must expose the two verified public tools.');
+    assert((html.match(/class="service-card/g) || []).length === 3,
+      'index.html must expose the three tool cards.');
+    assert(/<button class="equip-open"[^>]*disabled>준비 중<\/button>/.test(html),
+      'index.html must not link to the equipment app until it is ready to be public.');
     assert(/class="tool-link" href="\/dashboard\/"/.test(html),
       'index.html must link the field dashboard card to its introduction page.');
     assert(!html.includes('https://www.stayup-ai.com/rfid-read'),

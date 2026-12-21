@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build as bundle } from 'esbuild';
 import sharp from 'sharp';
 import { renderStaticContent } from './render-static-content.mjs';
 import {
@@ -56,6 +57,20 @@ async function copyStaticFiles() {
       filter: (sourcePath) => !sourcePath.startsWith(uploadDir)
     });
   }
+}
+
+// three.js를 외부 CDN 없이 제공하도록 3D 장면과 한 파일로 묶습니다.
+async function bundleHeroScene() {
+  await bundle({
+    entryPoints: [path.join(rootDir, 'js', 'hero-scene.js')],
+    outfile: path.join(outputDir, 'js', 'hero-scene.js'),
+    allowOverwrite: true,
+    bundle: true,
+    minify: true,
+    format: 'esm',
+    target: ['es2022'],
+    legalComments: 'inline'
+  });
 }
 
 async function optimizeUploadedImage(publicPath) {
@@ -135,6 +150,7 @@ async function buildContent() {
 
 async function main() {
   await copyStaticFiles();
+  await bundleHeroScene();
   await buildContent();
   await renderStaticContent(outputDir);
 }
