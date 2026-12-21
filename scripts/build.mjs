@@ -59,13 +59,13 @@ async function copyStaticFiles() {
   }
 }
 
-// three.js를 외부 CDN 없이 제공하도록 3D 장면과 한 파일로 묶습니다.
-async function bundleHeroScene() {
+// 3D 장면을 three.js와 함께 묶습니다. 공통 코드는 세 페이지가 나눠 씁니다.
+async function bundleScenes() {
   await bundle({
-    entryPoints: [path.join(rootDir, 'js', 'hero-scene.js')],
-    outfile: path.join(outputDir, 'js', 'hero-scene.js'),
-    allowOverwrite: true,
+    entryPoints: ['home', 'stayup', 'firehawks'].map((name) => path.join(rootDir, 'scenes', `${name}.js`)),
+    outdir: path.join(outputDir, 'js', 'scenes'),
     bundle: true,
+    splitting: true,
     minify: true,
     format: 'esm',
     target: ['es2022'],
@@ -150,7 +150,7 @@ async function buildContent() {
 
 async function main() {
   await copyStaticFiles();
-  await bundleHeroScene();
+  await bundleScenes();
   await buildContent();
   await renderStaticContent(outputDir);
 }

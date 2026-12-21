@@ -1,0 +1,27 @@
+/* FireHawks 소개의 경기장 장면 */
+.story-firehawks {
+    --header-height: 77px;
+    --scene-dark: #07121f;
+    --scene-top: #0b2034;
+    --scene-glow: #35253a;
+    --fallback-photo: url("/images/optimized/2025worldcup.webp");
+    --photo-focus: center 68%;
+    margin-top: 77px;
+}
+.chapter-copy .hero-description { margin-top: 0; }
+.story .button { border-radius: 12px; }
+.chapter-copy .hero-facts { margin-top: 28px; }
+
+/* 팀 이름과 소개가 길어 홈보다 글 폭을 넓힙니다. */
+.chapter-intro .chapter-copy { width: min(100%, 580px); }
+.chapter-copy h1 { font-size: clamp(2.1rem, 3.4vw, 3rem); }
+.chapter-copy .hero-description { max-width: 30em; }
+
+@media (max-width: 680px) {
+    .story-firehawks { --header-height: 71px; margin-top: 71px; }
+}
+
+@media (max-width: 760px) {
+    .story .button { padding: 12px 8px; gap: 6px; font-size: 0.9rem; }
+    .chapter-copy .hero-facts { margin-top: 18px; }
+}

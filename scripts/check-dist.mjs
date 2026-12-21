@@ -178,8 +178,10 @@ async function main() {
     assert(await exists(path.join(distDir, relativePath)), `Missing required build output: ${relativePath}`);
   }
 
-  const heroScene = await readFile(path.join(distDir, 'js', 'hero-scene.js'), 'utf8');
-  assert(!/from\s*["']three/.test(heroScene), 'The 3D scene must be bundled with its library.');
+  for (const name of ['home', 'stayup', 'firehawks']) {
+    const scene = await readFile(path.join(distDir, 'js', 'scenes', `${name}.js`), 'utf8');
+    assert(!/from\s*["']three/.test(scene), `The ${name} 3D scene must be bundled with its library.`);
+  }
 
   const publicSources = [];
   for (const dataFile of ['stayup-activities.json', 'firehawks-activities.json']) {

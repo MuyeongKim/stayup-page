@@ -209,52 +209,12 @@ img {
     transform: translateY(-6px) rotate(-45deg);
 }
 
-.hero {
-    min-height: 650px;
-    margin-top: 76px;
-    display: grid;
-    align-items: center;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background:
-        linear-gradient(90deg, rgba(3, 11, 20, 0.96) 0%, rgba(3, 11, 20, 0.84) 48%, rgba(3, 11, 20, 0.30) 100%),
-        linear-gradient(0deg, rgba(3, 11, 20, 0.5), rgba(3, 11, 20, 0.1)),
-        url("../images/optimized/2025worldcup.webp") center 42% / cover no-repeat;
-}
-
-.hero::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    z-index: -1;
-    height: 160px;
-    background: linear-gradient(transparent, var(--bg));
-}
-
-.hero-inner {
-    padding: 72px 0 64px;
-}
-
-.hero-copy {
-    max-width: 760px;
-}
-
 .eyebrow {
     margin: 0 0 14px;
     color: var(--accent-soft);
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.04em;
-}
-
-.hero h1 {
-    max-width: 820px;
-    margin: 0;
-    font-size: clamp(2.1rem, 4.6vw, 4.1rem);
-    line-height: 1.18;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
 }
 
 .hero-description {
@@ -355,15 +315,13 @@ img {
 }
 
 .section-heading h2,
-.story-copy h2,
 .schedule-card h2 {
     margin: 0;
     letter-spacing: -0.035em;
     line-height: 1.22;
 }
 
-.section-heading h2,
-.story-copy h2 {
+.section-heading h2 {
     font-size: clamp(1.85rem, 3.3vw, 2.75rem);
 }
 
@@ -490,68 +448,6 @@ img {
     color: var(--muted);
     line-height: 1.75;
     white-space: pre-line;
-}
-
-.story-section {
-    border-block: 1px solid var(--line);
-    background: #0b1a29;
-    color: var(--text);
-}
-
-.story-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: clamp(32px, 5vw, 64px);
-    align-items: center;
-}
-
-.story-image {
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-}
-
-.story-image img {
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-}
-
-.story-copy .eyebrow {
-    color: var(--accent-soft);
-}
-
-.story-copy > p:not(.eyebrow) {
-    margin: 22px 0 0;
-    color: var(--muted);
-    font-size: 1.05rem;
-    line-height: 1.75;
-}
-
-.story-points {
-    display: grid;
-    gap: 0;
-    margin: 28px 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-}
-
-.story-points li {
-    display: grid;
-    grid-template-columns: 130px 1fr;
-    gap: 18px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.story-points strong {
-    color: var(--text);
-}
-
-.story-points span {
-    color: var(--muted);
 }
 
 .players-section {
@@ -772,9 +668,6 @@ img {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .story-grid {
-        gap: 44px;
-    }
 }
 
 @media (max-width: 880px) {
@@ -815,18 +708,6 @@ img {
         border-radius: 10px;
     }
 
-    .hero {
-        background-position: 62% center;
-    }
-
-    .hero-copy {
-        max-width: 650px;
-    }
-
-    .story-grid {
-        grid-template-columns: 1fr;
-    }
-
 }
 
 @media (max-width: 680px) {
@@ -845,19 +726,6 @@ img {
     .brand-lockup img {
         width: 38px;
         height: 38px;
-    }
-
-    .hero {
-        min-height: auto;
-        margin-top: 70px;
-        background:
-            linear-gradient(0deg, rgba(3, 11, 20, 0.97) 0%, rgba(3, 11, 20, 0.78) 60%, rgba(3, 11, 20, 0.64) 100%),
-            url("../images/optimized/2025worldcup.webp") 52% center / cover no-repeat;
-    }
-
-    .hero-inner {
-        align-self: center;
-        padding: 76px 0 48px;
     }
 
     .hero-description {
@@ -912,11 +780,6 @@ img {
         padding: 23px 22px 26px;
     }
 
-
-    .story-points li {
-        grid-template-columns: 1fr;
-        gap: 6px;
-    }
 
     .players-grid {
         grid-template-columns: 1fr;

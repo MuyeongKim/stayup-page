@@ -1,4 +1,4 @@
-import { createActivityViewModel, selectLatestActivities } from './home-activity-helpers.js?v=2026122101';
+import { createActivityViewModel, selectLatestActivities } from './home-activity-helpers.js?v=2026122103';
 
 /**
  * Entry page enhancements.

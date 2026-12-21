@@ -1,0 +1,46 @@
+/* Stay-Up 소개를 홈과 같은 남색 화면으로 맞춥니다. */
+.story-stayup { --header-height: 83px; --story-width: 1180px; }
+.story .eyebrow { margin: 0; color: #91bee2; }
+.story .button { border-radius: 12px; }
+.story .button-primary { background: #ffffff; color: var(--navy-900); }
+.story .button-primary:hover { background: var(--blue-100); }
+.story .button-secondary { background: transparent; }
+.chapter-copy .hero-description { margin-bottom: 0; }
+.chapter-copy .hero-actions { margin-top: 28px; }
+.chapter-copy .chapter-tag { margin: 16px 0 0; color: #91bee2; font-weight: 700; }
+
+.header { border-top: 0; border-bottom-color: rgba(255, 255, 255, 0.14); background: #08233f; }
+.header-content { min-height: 82px; }
+.brand { color: #ffffff; }
+.brand-label { color: #bfd0df; }
+.brand-agency { padding: 4px 6px; border-radius: 8px; background: #ffffff; }
+.brand-divider { background: rgba(255, 255, 255, 0.24); }
+.header :focus-visible { outline-color: #ffffff; }
+.nav-menu a { border-radius: 10px; color: #dce8f2; }
+.nav-menu :is(a:hover, a:focus-visible, a[aria-current="page"]) { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+.mobile-menu-btn { border-color: rgba(255, 255, 255, 0.3); background: transparent; }
+.mobile-menu-btn span { background: #ffffff; }
+
+.evidence { margin-top: 0; padding: 56px 0 0; }
+.evidence .container { border-top-width: 1px; border-top-color: var(--line); box-shadow: none; }
+
+/* 팀 이름과 소개가 길어 홈보다 글 폭을 넓힙니다. */
+.chapter-intro .chapter-copy { width: min(100%, 580px); }
+.chapter-copy h1 { font-size: clamp(2.1rem, 3.4vw, 3rem); }
+.chapter-copy .hero-description { max-width: 30em; }
+
+@media (max-width: 920px) {
+    .story-stayup { --header-height: 71px; }
+    .header-content { min-height: 70px; }
+    .nav-menu { border-color: rgba(255, 255, 255, 0.16); background: #08233f; }
+}
+
+@media (max-width: 520px) {
+    .story .button { padding: 12px 8px; gap: 6px; font-size: 0.9rem; }
+    .evidence { padding-top: 40px; }
+}
+
+@media (max-width: 760px) {
+    .chapter .hero-field-media { aspect-ratio: 16 / 6; }
+    .story-stayup { --photo-focus: 42% 30%; }
+}

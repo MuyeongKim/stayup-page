@@ -23,8 +23,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/fonts/pretendard.css?v=1.3.9">
-    <link rel="stylesheet" href="../css/firehawks.css?v=2026090602">
+    <link rel="stylesheet" href="../css/firehawks.css?v=2026122103">
     <link rel="stylesheet" href="/css/shared.css?v=2026090601">
+    <link rel="stylesheet" href="/css/story.css?v=2026122103">
+    <link rel="stylesheet" href="/css/firehawks-story.css?v=2026122103">
+    <script>
+        // 첫 화면의 높이가 나중에 바뀌지 않도록 그리기 전에 결정합니다.
+        (function () {
+            var chosen = false;
+            try { chosen = localStorage.getItem('story-motion') === 'on'; } catch (error) { /* 저장소를 쓸 수 없는 환경 */ }
+            if ('WebGL2RenderingContext' in window && (chosen || !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                document.documentElement.classList.add('story-live');
+            }
+        })();
+    </script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -54,24 +66,77 @@
     </header>
 
     <main id="main-content" tabindex="-1">
-        <section class="hero" aria-labelledby="hero-title">
-            <div class="shell hero-inner">
-                <div class="hero-copy">
-                    <p class="eyebrow">Stay-Up 소속 드론축구팀</p>
-                    <h1 id="hero-title">소방관의 집중력, <br>드론축구의 속도를 만나다.</h1>
-                    <p class="hero-description">
-                        파이어호크스는 현직 소방관으로 구성된 드론축구팀입니다. 반복되는 정밀 조종과 팀 플레이를 통해 드론 운용 감각과 현장 소통 능력을 함께 다듬습니다.
-                    </p>
-                    <div class="hero-actions">
-                        <a class="button button-primary" href="#records">대회 기록 보기 <span aria-hidden="true">↓</span></a>
-                        <a class="button button-secondary" href="#story">팀 이야기 알아보기</a>
+        <section class="story story-firehawks" aria-labelledby="hero-title">
+            <div class="story-stage">
+                <canvas class="story-canvas" id="storyCanvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="story-chapters">
+                <div class="chapter chapter-intro">
+                    <div class="chapter-copy">
+                        <p class="eyebrow">Stay-Up 소속 드론축구팀</p>
+                        <h1 id="hero-title">소방관의 집중력, <br>드론축구의 속도를 만나다.</h1>
+                        <p class="hero-description">
+                            파이어호크스는 현직 소방관으로 구성된 드론축구팀입니다. 반복되는 정밀 조종과 팀 플레이를 통해 드론 운용 감각과 현장 소통 능력을 함께 다듬습니다.
+                        </p>
+                        <div class="hero-actions">
+                            <a class="button button-primary" href="#story">팀 이야기 알아보기 <span aria-hidden="true">↓</span></a>
+                            <a class="button button-secondary" href="#records">대회 기록 보기</a>
+                        </div>
+                        <dl class="hero-facts" aria-label="팀 주요 정보">
+                            <div><dt>선수단</dt><dd>7명</dd></div>
+                            <div><dt>창단</dt><dd>2024</dd></div>
+                            <div><dt>첫 승</dt><dd>2025</dd></div>
+                        </dl>
+                        <p class="story-hint">
+                            <span class="hint-mouse">마우스로 공을 움직여 골문을 통과해 보세요.</span>
+                            <span class="hint-touch">화면을 눌러 공을 움직이고 골문을 통과해 보세요.</span>
+                        </p>
                     </div>
-                    <dl class="hero-facts" aria-label="팀 주요 정보">
-                        <div><dt>선수단</dt><dd>7명</dd></div>
-                        <div><dt>창단</dt><dd>2024</dd></div>
-                        <div><dt>첫 승</dt><dd>2025</dd></div>
-                    </dl>
                 </div>
+
+                <div class="chapter">
+                    <div class="chapter-copy" id="story">
+                        <h2>왜 소방관이 <br>드론축구를 할까요?</h2>
+                        <p>드론축구는 좁은 공간에서 빠르게 움직이는 기체를 정밀하게 제어하고, 동료와 끊임없이 상황을 공유해야 하는 스포츠입니다.</p>
+                        <figure class="hero-field">
+                            <div class="hero-field-media">
+                                <img src="/images/optimized/2024namwon.webp" alt="드론축구 경기장에서 기념 촬영한 파이어호크스" width="1273" height="1018" loading="lazy" decoding="async">
+                            </div>
+                            <figcaption>
+                                <strong>2024 남원시장배 전국드론축구대회</strong>
+                                <span>실제 대회 사진</span>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="chapter">
+                    <div class="chapter-copy">
+                        <h2>정밀 조종</h2>
+                        <p>반복 비행으로 기체 감각과 조작 정확도를 다듬습니다.</p>
+                    </div>
+                </div>
+
+                <div class="chapter">
+                    <div class="chapter-copy">
+                        <h2>순간 판단</h2>
+                        <p>빠르게 변하는 경기 상황에서 침착한 선택을 연습합니다.</p>
+                    </div>
+                </div>
+
+                <div class="chapter">
+                    <div class="chapter-copy">
+                        <h2>팀 커뮤니케이션</h2>
+                        <p>역할을 나누고 짧고 정확하게 소통하는 습관을 만듭니다.</p>
+                        <p class="story-note">3D 화면은 이해를 돕는 연출이며 실제 경기 규격이나 기록이 아닙니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-controls">
+                <button class="story-toggle" id="storyToggle" type="button" hidden>움직임 멈추기</button>
+                <p class="story-status" id="storyStatus" hidden>이 브라우저에서 3D를 쓸 수 없어 사진으로 보여드립니다. 브라우저 설정에서 그래픽 가속을 켜면 3D로 볼 수 있습니다.</p>
             </div>
         </section>
 
@@ -87,24 +152,6 @@
                     <p class="record-load-status" role="status">대회 기록을 불러오는 중입니다.</p>
                 </div>
                 <noscript><p>마지막 배포 시점의 최근 대회 기록입니다. <a href="/activities/">전체 활동 기록 보기</a></p></noscript>
-            </div>
-        </section>
-
-        <section class="section story-section" id="story" aria-labelledby="story-title">
-            <div class="shell story-grid">
-                <div class="story-image">
-                    <img src="/images/optimized/2024namwon.webp" alt="드론축구 경기장에서 기념 촬영한 파이어호크스" width="1273" height="1018" loading="lazy" decoding="async">
-                </div>
-                <div class="story-copy">
-                    <p class="eyebrow">팀 이야기</p>
-                    <h2 id="story-title">왜 소방관이 드론축구를 할까요?</h2>
-                    <p>드론축구는 좁은 공간에서 빠르게 움직이는 기체를 정밀하게 제어하고, 동료와 끊임없이 상황을 공유해야 하는 스포츠입니다.</p>
-                    <ul class="story-points">
-                        <li><strong>정밀 조종</strong><span>반복 비행으로 기체 감각과 조작 정확도를 다듬습니다.</span></li>
-                        <li><strong>순간 판단</strong><span>빠르게 변하는 경기 상황에서 침착한 선택을 연습합니다.</span></li>
-                        <li><strong>팀 커뮤니케이션</strong><span>역할을 나누고 짧고 정확하게 소통하는 습관을 만듭니다.</span></li>
-                    </ul>
-                </div>
             </div>
         </section>
 
@@ -166,5 +213,6 @@
     <script src="../js/common.js?v=2026090501"></script>
     <script src="../js/activity-data.js?v=2026090501"></script>
     <script src="../js/firehawks.js?v=2026090501"></script>
+    <script type="module" src="/js/firehawks-motion.js?v=2026122103"></script>
 </body>
 </html>

@@ -1,0 +1,228 @@
+/* 홈과 두 팀 소개의 첫 화면: 스크롤에 따라 이어지는 3D 이야기 */
+.story {
+    --header-height: 77px;
+    --stage-height: calc(100svh - var(--header-height));
+    --story-width: 1200px;
+    --scene-dark: #061426;
+    --scene-top: #0a2947;
+    --scene-glow: #17466f;
+    position: relative;
+    display: grid;
+    background: var(--scene-dark);
+    color: #ffffff;
+}
+
+.story-stage,
+.story-chapters,
+.story-controls {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+.story-stage {
+    position: relative;
+    height: min(var(--stage-height), 760px);
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 70% 55% at 74% 38%, var(--scene-glow) 0%, transparent 70%),
+        linear-gradient(180deg, var(--scene-top) 0%, var(--scene-dark) 88%);
+}
+
+.story-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}
+
+.story.is-ready .story-canvas { opacity: 1; }
+
+.story-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(6, 20, 38, 0.86) 0%, rgba(6, 20, 38, 0.6) 30%, transparent 56%);
+    pointer-events: none;
+}
+
+.story-controls {
+    position: relative;
+    z-index: 2;
+    height: min(var(--stage-height), 760px);
+    pointer-events: none;
+}
+
+.story-toggle {
+    position: absolute;
+    pointer-events: auto;
+    right: max(20px, calc((100% - var(--story-width)) / 2));
+    bottom: 20px;
+    z-index: 3;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 12px;
+    background: #0a1f35;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.story-toggle:hover { border-color: #ffffff; }
+
+.story-chapters {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.chapter {
+    width: min(calc(100% - 40px), var(--story-width));
+    margin: 0 auto;
+    padding: 56px 0;
+    display: flex;
+    align-items: center;
+}
+
+.chapter-intro { min-height: min(var(--stage-height), 760px); }
+
+.chapter-copy { width: min(100%, 470px); }
+
+.chapter-copy :is(a, figure, h1, h2, p) { pointer-events: auto; }
+
+.chapter-copy h1 {
+    margin: 16px 0 22px;
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+}
+
+.chapter-copy h2 {
+    margin: 0 0 18px;
+    font-size: clamp(2rem, 3.6vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+}
+
+.chapter-copy > p:not([class]) {
+    margin: 0;
+    color: #d5e2ed;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.75;
+}
+
+.chapter .hero-field {
+    margin: 24px 0 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 18px;
+    background: var(--scene-dark);
+}
+.chapter .hero-field-media { aspect-ratio: 16 / 8; overflow: hidden; }
+.chapter .hero-field-media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-focus, 42% center); }
+.chapter .hero-field figcaption { padding: 12px 16px; display: grid; border-left: 0; background: transparent; }
+.chapter .hero-field figcaption strong { margin: 0; font-size: 1rem; }
+.chapter .hero-field figcaption span { color: #b9cddd; font-size: 0.875rem; }
+
+.chapter-link {
+    margin-top: 20px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    text-decoration-color: rgba(255, 255, 255, 0.5);
+    text-underline-offset: 7px;
+}
+
+.chapter-link:hover { text-decoration-color: #ffffff; }
+.chapter-firehawks .chapter-link { color: #ffb695; }
+
+.chapter-copy .story-hint,
+.chapter-copy .story-note {
+    margin: 22px 0 0;
+    color: #a9c0d3;
+    font-size: 0.875rem;
+}
+
+.story-hint,
+.hint-touch { display: none; }
+
+/* 3D가 움직일 때만 장면을 고정하고 이야기 길이를 늘립니다. */
+.story-live .story-hint { display: block; }
+.story-live :is(.story-stage, .story-controls) {
+    position: sticky;
+    top: var(--header-height);
+    height: var(--stage-height);
+}
+.story-live .chapter { min-height: 130svh; }
+.story-live .chapter-intro { min-height: var(--stage-height); }
+.story-live .chapter:last-child { min-height: var(--stage-height); margin-top: 20svh; }
+
+@media (hover: none) {
+    .hint-mouse { display: none; }
+    .hint-touch { display: inline; }
+}
+
+@media (max-width: 980px) {
+    .story-stage::after {
+        background: linear-gradient(0deg, rgba(6, 20, 38, 0.96) 0%, rgba(6, 20, 38, 0.86) 42%, transparent 66%);
+    }
+    .chapter { align-items: flex-end; padding-bottom: 84px; }
+    .chapter-copy { width: min(100%, 620px); }
+}
+
+@media (max-width: 760px) {
+    .chapter { width: min(calc(100% - 32px), var(--story-width)); }
+    .chapter-copy h1 { margin: 10px 0 14px; font-size: clamp(2.1rem, 10vw, 2.75rem); }
+    .chapter-copy .hero-actions { margin-top: 20px; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chapter-copy .hero-action { padding: 0 10px; font-size: 0.9rem; gap: 6px; }
+    .chapter-copy .story-hint { margin-top: 14px; }
+    .story-toggle { top: 12px; right: 16px; bottom: auto; padding: 0 12px; font-size: 0.8125rem; }
+}
+
+/* 3D를 쓸 수 없을 때 보여주는 현장 사진 */
+.story.is-fallback .story-stage {
+    background: var(--fallback-photo, url("/images/optimized/buan251001.webp")) 40% center / cover no-repeat;
+}
+.story.is-fallback .story-stage::after {
+    background: linear-gradient(90deg, rgba(6, 20, 38, 0.94) 0%, rgba(6, 20, 38, 0.8) 42%, rgba(6, 20, 38, 0.3) 100%);
+}
+.story-status {
+    position: absolute;
+    right: max(20px, calc((100% - var(--story-width)) / 2));
+    bottom: 20px;
+    max-width: 22em;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #0a1f35;
+    color: #d5e2ed;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+@media (max-width: 980px) {
+    .story-status { top: 12px; right: 16px; bottom: auto; }
+    .story.is-fallback .story-stage::after { background: rgba(6, 20, 38, 0.8); }
+}
+
+/* 단락으로 바로 이동했을 때 글이 화면 안에 들어오게 합니다. */
+.story-live .chapter-copy[id] { scroll-margin-top: 14svh; }
+@media (max-width: 980px) { .story-live .chapter-copy[id] { scroll-margin-top: 30svh; } }
+
+/* 활동 사진은 스크롤에 맞춰 조금씩 움직입니다. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        :is(.latest-activity-media, .activity-media, .record-image) img {
+            scale: 1.14;
+            animation: photo-drift linear both;
+            animation-timeline: view();
+        }
+    }
+}
+
+@keyframes photo-drift { from { translate: 0 -5%; } to { translate: 0 5%; } }
