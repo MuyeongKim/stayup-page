@@ -75,13 +75,7 @@
     text-decoration: none;
 }
 
-.equip-open:disabled {
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: transparent;
-    color: #d5e2ed;
-    font-size: 1rem;
-    cursor: default;
-}
+.equip-open:hover { background: #dceeff; }
 
 .equip-visual { margin: 0; display: grid; justify-items: center; gap: 14px; perspective: 1100px; }
 .equip-visual figcaption { color: #bfd0df; font-size: 0.8125rem; }

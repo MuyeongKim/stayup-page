@@ -88,8 +88,8 @@ async function checkHtml(filePath) {
     assert(/class="service-grid"/.test(html), 'index.html must separate available services from the roadmap.');
     assert((html.match(/class="service-card/g) || []).length === 3,
       'index.html must expose the three tool cards.');
-    assert(/<button class="equip-open"[^>]*disabled>준비 중<\/button>/.test(html),
-      'index.html must not link to the equipment app until it is ready to be public.');
+    assert(/<a class="equip-open" href="https:\/\/tlsckdtn16-code\.github\.io\/STAY-UP-EQS\/index\.html"[^>]*rel="noopener noreferrer"/.test(html),
+      'index.html must link to the equipment app.');
     assert(/class="tool-link" href="\/dashboard\/"/.test(html),
       'index.html must link the field dashboard card to its introduction page.');
     assert(!html.includes('https://www.stayup-ai.com/rfid-read'),
