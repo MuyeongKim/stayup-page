@@ -1,4 +1,4 @@
-import { createActivityViewModel, selectLatestActivities } from './home-activity-helpers.js?v=2026122104';
+import { createActivityViewModel, selectLatestActivities } from './home-activity-helpers.js?v=2026122105';
 
 /**
  * Entry page enhancements.
@@ -111,7 +111,8 @@ function createLatestActivityCard(activity) {
     const media = document.createElement('div');
     media.className = 'latest-activity-media';
     const image = document.createElement('img');
-    image.src = view.image;
+    image.src = view.thumb;
+    image.dataset.full = view.image;
     image.alt = view.imageAlt;
     image.width = view.imageWidth;
     image.height = view.imageHeight;

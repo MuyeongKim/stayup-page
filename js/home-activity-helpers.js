@@ -90,6 +90,7 @@ export function createActivityViewModel(activity) {
         title: activity.title,
         description: activity.description,
         image: activity.image,
+        thumb: activity.thumb || activity.image,
         imageAlt: activity.imageAlt,
         imageWidth: activity.imageWidth,
         imageHeight: activity.imageHeight,

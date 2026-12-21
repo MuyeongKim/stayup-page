@@ -100,7 +100,8 @@
         const media = document.createElement('div');
         media.className = 'activity-media';
         const image = document.createElement('img');
-        image.src = activity.image;
+        image.src = activity.thumb || activity.image;
+        image.dataset.full = activity.image;
         image.alt = activity.imageAlt;
         image.width = activity.imageWidth;
         image.height = activity.imageHeight;

@@ -18,6 +18,8 @@ const outputDir = path.join(rootDir, 'dist');
 const uploadDir = path.join(rootDir, 'images', 'activity-uploads');
 const optimizedPublicDir = '/images/activity-optimized';
 const optimizedOutputDir = path.join(outputDir, optimizedPublicDir.slice(1));
+const thumbPublicDir = '/images/activity-thumbs';
+const thumbWidth = 800;
 const maxUploadBytes = 15 * 1024 * 1024;
 const maxInputPixels = 40_000_000;
 const allowedUploadFormats = new Set(['jpeg', 'png', 'webp']);
@@ -115,6 +117,24 @@ async function optimizeUploadedImage(publicPath) {
   };
 }
 
+// 목록과 3D 화면에 쓰는 작은 사진. 원래 크기는 크게 볼 때만 불러옵니다.
+async function createThumbnail(publicPath) {
+  const uploaded = publicPath.startsWith(`${optimizedPublicDir}/`);
+  const source = await readFile(path.join(uploaded ? outputDir : rootDir, publicPath.slice(1)));
+  const digest = createHash('sha256').update(source).digest('hex').slice(0, 10);
+  const name = `${safeBaseName(publicPath)}-${digest}.webp`;
+  const thumbnail = await sharp(source, { failOn: 'error', limitInputPixels: maxInputPixels })
+    .rotate()
+    .resize({ width: thumbWidth, withoutEnlargement: true })
+    .webp({ quality: 74, effort: 5 })
+    .toBuffer();
+  if (thumbnail.length >= source.length) return publicPath;
+  const thumbDir = path.join(outputDir, thumbPublicDir.slice(1));
+  await mkdir(thumbDir, { recursive: true });
+  await writeFile(path.join(thumbDir, name), thumbnail);
+  return `${thumbPublicDir}/${name}`;
+}
+
 async function optimizeActivityImage(item) {
   if (!item.image.startsWith('/images/activity-uploads/')) return { ...item };
   return { ...item, ...await optimizeUploadedImage(item.image) };
@@ -130,6 +150,7 @@ async function buildContent() {
     const builtActivities = [];
     for (const activity of content.activities.filter(item => item.published === true)) {
       const built = await optimizeActivityImage(activity);
+      built.thumb = await createThumbnail(built.image);
       if (activity.photos) {
         built.photos = [];
         for (const photo of activity.photos) built.photos.push(await optimizeActivityImage(photo));

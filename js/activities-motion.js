@@ -1,5 +1,5 @@
 /** 전체 활동 첫 화면: 목록에 보이는 활동을 3D 비행경로에 세우고 넘겨 봅니다. */
-import { initStory } from './story.js?v=2026122104';
+import { initStory } from './story.js?v=2026122105';
 
 const grid = document.getElementById('activities-grid');
 const ui = Object.fromEntries(['flight', 'flightTeam', 'flightDate', 'flightLink', 'flightNewer', 'flightOlder', 'flightPosition']
@@ -106,5 +106,5 @@ function connectFlight(scene, { story, canvas }) {
 }
 
 if (grid && Object.values(ui).every(Boolean)) {
-    initStory(() => import('./scenes/activities.js?v=2026122104'), connectFlight);
+    initStory(() => import('./scenes/activities.js?v=2026122105'), connectFlight);
 }

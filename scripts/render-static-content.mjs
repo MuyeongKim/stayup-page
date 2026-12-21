@@ -15,7 +15,7 @@ const dateLabel = activity => activity.displayDate || (activity.endDate
   ? `${formatDate(activity.date)} — ${formatDate(activity.endDate)}`
   : formatDate(activity.date));
 const activityHref = activity => `/activities/?team=${activity.team}&year=${activity.date.slice(0, 4)}#activity-${activity.team}-${activity.id}`;
-const image = activity => `<img src="${escapeHtml(activity.image)}" alt="${escapeHtml(activity.imageAlt)}" width="${escapeHtml(activity.imageWidth)}" height="${escapeHtml(activity.imageHeight)}" loading="lazy" decoding="async">`;
+const image = activity => `<img src="${escapeHtml(activity.thumb || activity.image)}" data-full="${escapeHtml(activity.image)}" alt="${escapeHtml(activity.imageAlt)}" width="${escapeHtml(activity.imageWidth)}" height="${escapeHtml(activity.imageHeight)}" loading="lazy" decoding="async">`;
 
 function periodBoundary(value, end = false) {
   const [year, rawMonth, rawDay] = value.split('-').map(Number);

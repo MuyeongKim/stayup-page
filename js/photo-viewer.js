@@ -22,7 +22,7 @@
             // 추가 사진 정보가 잘못되어도 대표 사진은 볼 수 있게 합니다.
         }
         return [
-            { src: cover.getAttribute('src'), alt: cover.alt, width: cover.getAttribute('width'), height: cover.getAttribute('height') },
+            { src: cover.dataset.full || cover.getAttribute('src'), alt: cover.alt, width: cover.getAttribute('width'), height: cover.getAttribute('height') },
             ...extras.map((photo, index) => ({
                 src: photo.image, alt: photo.imageAlt || `${title} 사진 ${index + 2}`, width: photo.imageWidth, height: photo.imageHeight
             }))

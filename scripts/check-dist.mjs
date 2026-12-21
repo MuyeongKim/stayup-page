@@ -192,7 +192,8 @@ async function main() {
     assert(JSON.stringify(content.activities.map(activity => activity.id)) === JSON.stringify(source.activities.filter(activity => activity.published === true).map(activity => activity.id)), `${dataFile} must contain every public record and no unpublished record.`);
     for (const activity of content.activities) {
       assert(activity.published === true, `${dataFile} contains an unpublished activity.`);
-      for (const { image } of [activity, ...(activity.photos || [])]) {
+      assert(activity.thumb, `${dataFile} is missing a list thumbnail: ${activity.id}`);
+      for (const { image } of [{ image: activity.thumb }, activity, ...(activity.photos || [])]) {
         assert(!image.startsWith('/images/activity-uploads/'), `${dataFile} exposes a source upload: ${image}`);
         assert(await exists(path.join(distDir, image.replace(/^\//, ''))), `${dataFile} references missing built image: ${image}`);
       }

@@ -124,6 +124,7 @@
             title: readString(rawActivity.title, 'title', 140),
             description: readString(rawActivity.description, 'description', 600),
             image: validateImagePath(rawActivity.image),
+            thumb: rawActivity.thumb ? validateImagePath(rawActivity.thumb) : '',
             imageAlt: readString(rawActivity.imageAlt, 'imageAlt', 180),
             imageWidth: readDimension(rawActivity.imageWidth, 'imageWidth'),
             imageHeight: readDimension(rawActivity.imageHeight, 'imageHeight'),
@@ -251,7 +252,8 @@
                 title: element.querySelector('h3')?.textContent || '',
                 description: (element.querySelector('.latest-activity-description, .activity-description, .record-body > p')
                     || element.querySelector('.activity-content > p'))?.textContent || '',
-                image: image.getAttribute('src'),
+                image: image.dataset.full || image.getAttribute('src'),
+                thumb: image.getAttribute('src'),
                 imageAlt: image.alt,
                 imageWidth: image.width,
                 imageHeight: image.height,

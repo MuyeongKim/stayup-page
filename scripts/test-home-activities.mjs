@@ -89,6 +89,7 @@ assert.deepEqual(
     title: '완주 봉동일대 실종자수색',
     description: '드론 수색과 맵핑을 지원했습니다.',
     image: '/images/search.webp',
+    thumb: '/images/search.webp',
     imageAlt: '드론 수색 현장',
     imageWidth: 960,
     imageHeight: 720,

@@ -1,7 +1,7 @@
 /**
  * 홈의 움직임: 3D 이야기, 장비 관리 앱 체험, 팀 카드 기울임.
  */
-import { initStory } from './story.js?v=2026122104';
+import { initStory } from './story.js?v=2026122105';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -37,6 +37,6 @@ function initTilt() {
     });
 }
 
-initStory(() => import('./scenes/home.js?v=2026122104'));
+initStory(() => import('./scenes/home.js?v=2026122105'));
 initEquipmentDemo();
 initTilt();
